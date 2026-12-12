@@ -1,0 +1,20 @@
+#Entorno virtual
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+#Credenciales y variables de entorno
+.env
+*.env
+
+#Datasets locales pesados
+data/
+*.csv
+*.parquet
+
+#Configuración de editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
