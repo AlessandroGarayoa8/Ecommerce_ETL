@@ -18,16 +18,19 @@ DB_URL = os.getenv("DB_URL")
 if not DB_URL:
      raise ValueError("No se encontró DB_URL en el archivo '.env'")
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+S3_BUCKET = os.getenv("S3_BUCKET")
+if not S3_BUCKET:
+     raise ValueError("No se encontró S3_BUCKET en el archivo '.env'")
 
-CUSTOMER_FILE_PATH = DATA_DIR / "olist_customers_dataset.csv"
-PURCHASES_FILE_PATH = DATA_DIR / "olist_order_items_dataset.csv"
-PAYMENTS_FILE_PATH = DATA_DIR / "olist_order_payments_dataset.csv"
-REVIEWS_FILE_PATH = DATA_DIR / "olist_order_reviews_dataset.csv"
-ORDERS_FILE_PATH = DATA_DIR / "olist_orders_dataset.csv"
-PRODUCTS_FILE_PATH = DATA_DIR / "olist_products_dataset.csv"
-SELLERS_FILE_PATH = DATA_DIR / "olist_sellers_dataset.csv"
+S3_RAW_PATH = f"s3://{S3_BUCKET}/raw"
+
+CUSTOMER_FILE_PATH = f"{S3_RAW_PATH}/olist_customers_dataset.csv"
+PURCHASES_FILE_PATH = f"{S3_RAW_PATH}/olist_order_items_dataset.csv"
+PAYMENTS_FILE_PATH = f"{S3_RAW_PATH}/olist_order_payments_dataset.csv"
+REVIEWS_FILE_PATH = f"{S3_RAW_PATH}/olist_order_reviews_dataset.csv"
+ORDERS_FILE_PATH = f"{S3_RAW_PATH}/olist_orders_dataset.csv"
+PRODUCTS_FILE_PATH = f"{S3_RAW_PATH}/olist_products_dataset.csv"
+SELLERS_FILE_PATH = f"{S3_RAW_PATH}/olist_sellers_dataset.csv"
 
 def loader_schema():
     start_time = time.time()
@@ -102,7 +105,7 @@ def loader_schema():
             ]
             df_payments = df_payments[columnas_payments]
         
-            #Limpieza y carga de Products
+            #Limpieza y carga de Orders
             logging.info("Limpiando Orders...")
             df_orders['order_purchase_timestamp'] = pd.to_datetime(df_orders['order_purchase_timestamp'])
             df_orders['order_approved_at'] = pd.to_datetime(df_orders['order_approved_at'])
@@ -121,6 +124,8 @@ def loader_schema():
                 'order_estimated_delivery_date'
             ]
             df_orders = df_orders[columnas_orders]
+            #convertimos los NaT a None, para asegurar que lleguen NULL a la BD correctamente y no haya errores en la ejecución
+            df_orders = df_orders.where(pd.notnull(df_orders), None) 
         
             #Limpieza y carga de 
             logging.info("Limpiando Purchases...")
@@ -155,7 +160,7 @@ def loader_schema():
                     con=conn,
                     if_exists='append',
                     index=False,
-                    chunksize=10000,
+                    chunksize=2000,
                     method='multi'
                 )
             
@@ -164,7 +169,7 @@ def loader_schema():
                     con=conn,
                     if_exists='append',
                     index=False,
-                    chunksize=10000,
+                    chunksize=2000,
                     method='multi'
                 )
             
@@ -173,7 +178,7 @@ def loader_schema():
                     con=conn,
                     if_exists='append',
                     index=False,
-                    chunksize=10000,
+                    chunksize=2000,
                     method='multi'
                 )
             
@@ -182,7 +187,7 @@ def loader_schema():
                     con=conn,
                     if_exists='append',
                     index=False,
-                    chunksize=10000,
+                    chunksize=2000,
                     method='multi'
                 )
             
@@ -191,7 +196,7 @@ def loader_schema():
                     con=conn,
                     if_exists='append',
                     index=False,
-                    chunksize=10000,
+                    chunksize=2000,
                     method='multi'
                 )
             
@@ -200,7 +205,7 @@ def loader_schema():
                     con=conn,
                     if_exists='append',
                     index=False,
-                    chunksize=10000,
+                    chunksize=2000,
                     method='multi'
                 )   
             
@@ -209,7 +214,7 @@ def loader_schema():
                     con=conn,
                     if_exists='append',
                     index=False,
-                    chunksize=10000,
+                    chunksize=2000,
                     method='multi'
                 )
             
